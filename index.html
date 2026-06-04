@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab — Power BI vs ARIA Chatbot · LPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:    #1352A3;
+  --blue-dk: #0D3F82;
+  --blue-lt: #EFF6FF;
+  --pbi:     #C8960A;
+  --pbi-bg:  #FFFBEB;
+  --pbi-bd:  #FDE68A;
+  --tx1: #1A2535; --tx2: #4B6180; --tx3: #8EA3BC;
+  --bg: #F0F4FA; --card: #FFFFFF;
+  --border: #D5E0EE; --border-lt: #E8EFF7;
+  --success: #059669; --warn: #D97706; --danger: #DC2626;
+  --radius: 10px; --radius-lg: 14px;
+  --shadow: 0 2px 8px rgba(0,0,0,.08); --shadow-lg: 0 4px 20px rgba(0,0,0,.12);
+  --sb: 240px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; font-size: 14px; color: var(--tx1); background: var(--bg); }
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sb); min-width: var(--sb);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: #0C1B2E; display: flex; flex-direction: column;
+  padding: 0 0 24px;
+}
+.sb-brand {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid #1E3352;
+  margin-bottom: 8px;
+}
+.sb-brand-name { font-size: 13px; font-weight: 700; color: #E2EDF8; }
+.sb-brand-sub  { font-size: 11px; color: #5C86A8; margin-top: 2px; }
+.sb-section-lbl {
+  font-size: 10px; font-weight: 600; color: #3A5E7E;
+  text-transform: uppercase; letter-spacing: .7px;
+  padding: 10px 18px 5px;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 18px; cursor: pointer;
+  color: #5C86A8; font-size: 12.5px;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+  border-left: 3px solid transparent;
+}
+.sb-item:hover { background: #132640; color: #B8D0E8; }
+.sb-item.active { background: #1A3355; color: #E2EDF8; border-left-color: var(--blue); }
+.sb-num {
+  width: 20px; height: 20px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+  background: #1E3352; color: #7BA5C8;
+}
+.sb-item.active .sb-num { background: var(--blue); color: white; }
+.sb-divider { height: 1px; background: #1E3352; margin: 8px 14px; }
+.sb-print {
+  margin: 12px 14px 0;
+  padding: 8px; background: none;
+  border: 1px solid #1E3352; border-radius: 6px;
+  color: #5C86A8; font-size: 12px; font-family: inherit;
+  cursor: pointer; text-align: center;
+  transition: background .15s, color .15s;
+}
+.sb-print:hover { background: #132640; color: #B8D0E8; }
+
+/* ── MAIN ── */
+.main { flex: 1; min-width: 0; padding: 28px 32px 60px; max-width: 1120px; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: linear-gradient(135deg, #0D2035 0%, #1352A3 100%);
+  border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 28px;
+  color: white; position: relative; overflow: hidden;
+}
+.page-header::after {
+  content: '';
+  position: absolute; right: -20px; top: -20px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+}
+.ph-kicker {
+  font-size: 11px; font-weight: 600; letter-spacing: .8px;
+  color: rgba(255,255,255,.55); text-transform: uppercase; margin-bottom: 8px;
+}
+.ph-title { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+.ph-sub { font-size: 13.5px; color: rgba(255,255,255,.65); margin-top: 6px; line-height: 1.5; }
+.ph-chips { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.ph-chip {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,.85);
+}
+
+/* ── METRIC SECTION ── */
+.metric-section { margin-bottom: 36px; }
+.metric-anchor { display: block; position: relative; top: -70px; visibility: hidden; }
+
+.metric-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 22px; background: var(--card);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border: 1px solid var(--border-lt); border-bottom: none;
+}
+.metric-badge {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dk));
+  color: white; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.metric-title { font-size: 16px; font-weight: 700; color: var(--tx1); }
+.metric-sub   { font-size: 12px; color: var(--tx3); margin-top: 2px; }
+.metric-time  {
+  margin-left: auto;
+  background: var(--blue-lt); color: var(--blue);
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Context */
+.context-card {
+  background: #F8FAFD; border: 1px solid var(--border-lt);
+  border-top: none;
+  padding: 14px 22px;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.context-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.context-text { font-size: 13px; color: var(--tx2); line-height: 1.6; }
+.context-text strong { color: var(--tx1); }
+.formula {
+  display: inline-block;
+  background: white; border: 1px solid var(--border);
+  border-radius: 4px; padding: 2px 8px;
+  font-family: 'Fira Code', monospace; font-size: 12px;
+  color: var(--blue); margin-top: 4px;
+}
+
+/* Comparison Grid */
+.comparison {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border-lt); border-top: none;
+  background: var(--card);
+}
+@media (max-width: 780px) { .comparison { grid-template-columns: 1fr; } }
+
+.panel { padding: 22px 24px; }
+.panel + .panel { border-left: 1px solid var(--border-lt); }
+@media (max-width: 780px) { .panel + .panel { border-left: none; border-top: 1px solid var(--border-lt); } }
+
+/* Panel Headers */
+.panel-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 18px; padding-bottom: 12px;
+  border-bottom: 2px solid;
+}
+.panel-header.pbi   { border-color: var(--pbi); }
+.panel-header.aria  { border-color: var(--blue); }
+.panel-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.pbi  .panel-icon { background: var(--pbi-bg); }
+.aria .panel-icon { background: var(--blue-lt); }
+.panel-label { font-size: 13.5px; font-weight: 700; }
+.pbi  .panel-label { color: #92670A; }
+.aria .panel-label { color: var(--blue-dk); }
+.panel-count {
+  margin-left: auto;
+  font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 10px;
+}
+.pbi  .panel-count { background: var(--pbi-bg); color: var(--pbi); border: 1px solid var(--pbi-bd); }
+.aria .panel-count { background: var(--blue-lt); color: var(--blue); border: 1px solid #BFDBFE; }
+
+/* Steps */
+.steps { display: flex; flex-direction: column; gap: 16px; }
+.step { display: flex; gap: 12px; }
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--pbi-bg); border: 2px solid var(--pbi-bd);
+  color: var(--pbi); font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.step-body { flex: 1; min-width: 0; }
+.step-title { font-size: 12.5px; font-weight: 600; color: var(--tx1); margin-bottom: 5px; }
+.step-detail { font-size: 12px; color: var(--tx2); line-height: 1.5; }
+
+/* DAX Blocks */
+.dax-block { margin: 8px 0; }
+.dax-label {
+  font-size: 10.5px; font-weight: 600; color: var(--tx3);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;
+}
+.copy-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--tx3); font-size: 10.5px; font-family: inherit;
+  padding: 2px 6px; border-radius: 3px;
+  display: flex; align-items: center; gap: 3px;
+  transition: background .15s, color .15s;
+}
+.copy-btn:hover { background: rgba(0,0,0,.06); color: var(--tx2); }
+.copy-btn svg { width: 10px; height: 10px; }
+pre.dax {
+  background: #1E1E2E; border-radius: 7px;
+  padding: 12px 14px; overflow-x: auto;
+  font-family: 'Fira Code', monospace; font-size: 12px;
+  line-height: 1.6; color: #CDD6F4; white-space: pre;
+}
+.kw  { color: #89B4FA; } /* keywords */
+.fn  { color: #A6E3A1; } /* functions */
+.str { color: #F38BA8; } /* strings */
+.num { color: #FAB387; } /* numbers */
+.fld { color: #CBA6F7; } /* [fields] */
+.tbl { color: #89DCEB; } /* Table */
+
+/* Visual Table */
+.visual-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+.visual-table th {
+  background: var(--pbi-bg); color: #92670A;
+  padding: 7px 10px; text-align: left;
+  border: 1px solid var(--pbi-bd); font-weight: 600;
+}
+.visual-table td { padding: 7px 10px; border: 1px solid var(--border-lt); color: var(--tx2); vertical-align: top; }
+.visual-table tr:nth-child(even) td { background: #FFFDF5; }
+.vbadge {
+  display: inline-block; background: #FFF3CD;
+  border: 1px solid #FDE68A; border-radius: 4px;
+  padding: 1px 6px; font-size: 11px; font-weight: 600; color: #92670A;
+}
+
+/* Questions */
+.q-list { display: flex; flex-direction: column; gap: 10px; }
+.q-item {
+  background: white; border: 1px solid var(--border-lt);
+  border-radius: 8px; padding: 11px 14px;
+  display: flex; align-items: flex-start; gap: 10px;
+  transition: border-color .15s, box-shadow .15s;
+  cursor: default;
+}
+.q-item:hover { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(19,82,163,.07); }
+.q-num {
+  width: 20px; height: 20px; border-radius: 5px;
+  background: var(--blue-lt); color: var(--blue);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.q-text { flex: 1; font-size: 13px; color: var(--tx1); line-height: 1.5; }
+.q-copy {
+  background: none; border: 1px solid var(--border);
+  border-radius: 5px; padding: 3px 8px; cursor: pointer;
+  color: var(--tx3); font-size: 10.5px; font-family: inherit;
+  display: flex; align-items: center; gap: 3px;
+  flex-shrink: 0; margin-top: 1px;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.q-copy:hover { background: var(--blue-lt); color: var(--blue); border-color: #BFDBFE; }
+.q-copy svg { width: 10px; height: 10px; }
+
+/* Discussion */
+.discussion {
+  background: var(--card); border: 1px solid var(--border-lt);
+  border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: 16px 22px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+@media (max-width: 780px) { .discussion { grid-template-columns: 1fr; } }
+
+.disc-item { display: flex; gap: 8px; align-items: flex-start; }
+.disc-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 5px;
+}
+.disc-text { font-size: 12px; color: var(--tx2); line-height: 1.5; }
+.disc-text strong { color: var(--tx1); }
+
+/* Summary Section */
+.summary-section {
+  background: var(--card); border: 1px solid var(--border-lt);
+  border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.summary-header {
+  background: linear-gradient(135deg, #0D2035, #1352A3);
+  padding: 18px 24px; color: white;
+}
+.summary-header h2 { font-size: 16px; font-weight: 700; }
+.summary-header p  { font-size: 12.5px; color: rgba(255,255,255,.6); margin-top: 3px; }
+
+.sum-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sum-table th {
+  background: #F1F5FC; color: var(--blue);
+  padding: 10px 14px; text-align: left;
+  border-bottom: 2px solid var(--border);
+  font-weight: 600; white-space: nowrap;
+}
+.sum-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-lt); vertical-align: middle; }
+.sum-table tr:last-child td { border-bottom: none; }
+.sum-table tr:hover td { background: #F8FAFD; }
+.tag {
+  display: inline-block; border-radius: 4px;
+  padding: 2px 7px; font-size: 11px; font-weight: 600;
+}
+.tag-blue  { background: var(--blue-lt); color: var(--blue); }
+.tag-gold  { background: #FFFBEB; color: var(--pbi); border: 1px solid #FDE68A; }
+.tag-green { background: #ECFDF5; color: #065F46; }
+
+/* Conclusion Table */
+.conclusion { padding: 20px 24px; background: #F8FAFD; }
+.conclusion h3 { font-size: 14px; font-weight: 700; color: var(--tx1); margin-bottom: 14px; }
+.con-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.con-table th {
+  padding: 9px 14px; text-align: left;
+  border-bottom: 2px solid var(--border);
+  font-weight: 600; color: var(--tx2); font-size: 12px;
+}
+.con-table th:nth-child(2) { color: var(--pbi); }
+.con-table th:nth-child(3) { color: var(--blue); }
+.con-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-lt); }
+.con-table tr:last-child td { border-bottom: none; }
+.con-table td:first-child { font-weight: 600; color: var(--tx1); }
+.con-table td:nth-child(2) { color: var(--tx2); }
+.con-table td:nth-child(3) { color: var(--tx2); }
+.ico-check { color: var(--success); }
+.ico-x     { color: var(--danger); }
+
+.tagline {
+  margin: 20px 24px 24px;
+  background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+  border: 1px solid #BFDBFE; border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 13.5px; color: var(--blue-dk); line-height: 1.6;
+}
+.tagline strong { font-weight: 700; }
+
+/* Toast */
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 6px; }
+.toast {
+  background: #1A2535; color: white; border-radius: 7px;
+  padding: 9px 15px; font-size: 12.5px;
+  display: flex; align-items: center; gap: 7px;
+  box-shadow: var(--shadow-lg);
+  animation: tfade .2s ease;
+}
+.toast.ok { background: #064E3B; border-left: 3px solid var(--success); }
+@keyframes tfade { from { opacity:0; transform: translateY(6px); } to { opacity:1; } }
+
+@media print {
+  .sidebar, .sb-print { display: none; }
+  .main { padding: 16px; }
+  .comparison { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-name">Lab Komparasi</div>
+    <div class="sb-brand-sub">Power BI vs ARIA · db_lps_internal</div>
+  </div>
+  <div class="sb-section-lbl">5 Metrik</div>
+  <a class="sb-item active" href="#m1"><div class="sb-num">1</div>Rasio Kecukupan Dana</a>
+  <a class="sb-item" href="#m2"><div class="sb-num">2</div>Serapan Anggaran</a>
+  <a class="sb-item" href="#m3"><div class="sb-num">3</div>NPL per Jenis Bank</a>
+  <a class="sb-item" href="#m4"><div class="sb-num">4</div>Kepatuhan Premi</a>
+  <a class="sb-item" href="#m5"><div class="sb-num">5</div>Progress Klaim</a>
+  <div class="sb-divider"></div>
+  <a class="sb-item" href="#summary"><div class="sb-num" style="background:#1E3352;color:#5C86A8">∑</div>Rangkuman</a>
+  <button class="sb-print" onclick="window.print()">🖨 Cetak Halaman</button>
+</nav>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="ph-kicker">Hands-on Lab · LPS Internal Analytics</div>
+  <div class="ph-title">Power BI vs ARIA Chatbot — 5 Metrik Komparasi</div>
+  <div class="ph-sub">Bangun metrik yang sama menggunakan dua pendekatan. Bandingkan proses, kecepatan, dan kedalaman insight masing-masing.</div>
+  <div class="ph-chips">
+    <span class="ph-chip">🗄 db_lps_internal · MySQL</span>
+    <span class="ph-chip">📊 Power BI Desktop</span>
+    <span class="ph-chip">🤖 ARIA Chatbot</span>
+    <span class="ph-chip">⏱ ±90 menit</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     METRIK 1 — RKD
+════════════════════════════════════════ -->
+<div class="metric-section">
+  <span class="metric-anchor" id="m1"></span>
+  <div class="metric-header">
+    <div class="metric-badge">1</div>
+    <div>
+      <div class="metric-title">Rasio Kecukupan Dana (RKD) Bulanan</div>
+      <div class="metric-sub">dana_penjaminan_bulanan · 24 baris · standalone</div>
+    </div>
+    <div class="metric-time">⏱ ~15 menit</div>
+  </div>
+
+  <div class="context-card">
+    <div class="context-icon">💡</div>
+    <div class="context-text">
+      RKD adalah indikator utama kecukupan cadangan dana LPS. Nilai minimal yang aman adalah <strong>≥ 2,5%</strong>.
+      <div class="formula">RKD = Saldo Akhir ÷ Total Simpanan Referensi × 100</div>
+    </div>
+  </div>
+
+  <div class="comparison">
+    <!-- Power BI -->
+    <div class="panel">
+      <div class="panel-header pbi">
+        <div class="panel-icon">📊</div>
+        <span class="panel-label">Power BI Desktop</span>
+        <span class="panel-count">3 Measure · 3 Visual</span>
+      </div>
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Load Data</div>
+            <div class="step-detail">Get Data → MySQL Database → centang <code>dana_penjaminan_bulanan</code> → Load</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Buat Measure</div>
+            <div class="step-detail">Klik kanan tabel → <strong>New Measure</strong></div>
+            <div class="dax-block">
+              <div class="dax-label">Measure 1 — RKD Aktual
+                <button class="copy-btn" onclick="copyCode(this,'RKD Aktual =\nROUND(\n    DIVIDE(\n        SUM(dana_penjaminan_bulanan[saldo_akhir]),\n        SUM(dana_penjaminan_bulanan[total_simpanan_ref])\n    ) * 100, 3\n)')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button>
+              </div>
+              <pre class="dax"><span class="fld">RKD Aktual</span> =
+<span class="fn">ROUND</span>(
+    <span class="fn">DIVIDE</span>(
+        <span class="fn">SUM</span>(<span class="tbl">dana_penjaminan_bulanan</span>[<span class="fld">saldo_akhir</span>]),
+        <span class="fn">SUM</span>(<span class="tbl">dana_penjaminan_bulanan</span>[<span class="fld">total_simpanan_ref</span>])
+    ) * <span class="num">100</span>, <span class="num">3</span>
+)</pre>
+            </div>
+            <div class="dax-block">
+              <div class="dax-label">Measure 2 — Saldo (Triliun)
+                <button class="copy-btn" onclick="copyCode(this,'Saldo Dana (Triliun) =\nROUND(\n    SUM(dana_penjaminan_bulanan[saldo_akhir]) / 1000000000000,\n    2\n)')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button>
+              </div>
+              <pre class="dax"><span class="fld">Saldo Dana (Triliun)</span> =
+<span class="fn">ROUND</span>(
+    <span class="fn">SUM</span>(<span class="tbl">dana_penjaminan_bulanan</span>[<span class="fld">saldo_akhir</span>])
+    / <span class="num">1000000000000</span>, <span class="num">2</span>
+)</pre>
+            </div>
+            <div class="dax-block">
+              <div class="dax-label">Measure 3 — Target RKD
+                <button class="copy-btn" onclick="copyCode(this,'Target RKD = 2.5')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button>
+              </div>
+              <pre class="dax"><span class="fld">Target RKD</span> = <span class="num">2.5</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Buat Visual</div>
+            <table class="visual-table">
+              <tr><th>Visual</th><th>Konfigurasi</th></tr>
+              <tr><td><span class="vbadge">Line Chart</span></td><td>X: <code>periode</code> · Y: <code>RKD Aktual</code> · Y2: <code>Saldo Dana (Triliun)</code></td></tr>
+              <tr><td><span class="vbadge">Card</span></td><td>Value: <code>RKD Aktual</code> · Filter: <code>periode = 2025-12</code></td></tr>
+              <tr><td><span class="vbadge">Ref Line</span></td><td>Analytics pane → Constant Line → Value: <code>2.5</code> · Label: "Minimum"</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Tambah Slicer</div>
+            <div class="step-detail">Slicer → kolom <code>periode</code> → tipe: <strong>Dropdown</strong></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="panel">
+      <div class="panel-header aria">
+        <div class="panel-icon">🤖</div>
+        <span class="panel-label">ARIA Chatbot</span>
+        <span class="panel-count">5 Pertanyaan</span>
+      </div>
+      <div class="q-list">
+        <div class="q-item"><div class="q-num">1</div><div class="q-text">Tren Rasio Kecukupan Dana LPS sepanjang 2024 hingga 2025 — tampilkan per bulan</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">2</div><div class="q-text">Berapa RKD LPS per Desember 2025? Apakah sudah di atas target 2,5%?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">3</div><div class="q-text">Bulan apa RKD LPS pernah menyentuh titik terendah?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">4</div><div class="q-text">Bandingkan saldo dana penjaminan awal 2024 vs akhir 2025 — naik berapa persen?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">5</div><div class="q-text">Tampilkan tren saldo akhir dan hasil investasi LPS per bulan sepanjang 2025</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="discussion">
+    <div class="disc-item"><div class="disc-dot" style="background:var(--pbi)"></div><div class="disc-text"><strong>Power BI:</strong> Reference line target 2,5% tampil visual, bisa drill per bulan dengan slicer interaktif</div></div>
+    <div class="disc-item"><div class="disc-dot" style="background:var(--blue)"></div><div class="disc-text"><strong>ARIA:</strong> Langsung dapat angka + analisis naratif tanpa setup, cocok untuk briefing cepat</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     METRIK 2 — SERAPAN ANGGARAN
+════════════════════════════════════════ -->
+<div class="metric-section">
+  <span class="metric-anchor" id="m2"></span>
+  <div class="metric-header">
+    <div class="metric-badge">2</div>
+    <div>
+      <div class="metric-title">Serapan Anggaran per Divisi</div>
+      <div class="metric-sub">anggaran_realisasi + divisi · relasi 1:many · tahun 2025</div>
+    </div>
+    <div class="metric-time">⏱ ~20 menit</div>
+  </div>
+
+  <div class="context-card">
+    <div class="context-icon">💡</div>
+    <div class="context-text">
+      Mengukur realisasi belanja terhadap pagu RKAP 2025 per direktorat. Setiap baris = 1 bulan × 1 divisi × 1 jenis belanja.
+      <div class="formula">Serapan % = SUM(realisasi) ÷ SUM(pagu_anggaran) × 100</div>
+    </div>
+  </div>
+
+  <div class="comparison">
+    <div class="panel">
+      <div class="panel-header pbi">
+        <div class="panel-icon">📊</div>
+        <span class="panel-label">Power BI Desktop</span>
+        <span class="panel-count">4 Measure · 3 Visual</span>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Load Data</div><div class="step-detail">Centang <code>anggaran_realisasi</code> dan <code>divisi</code> → Load</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Buat Relasi</div><div class="step-detail">Model view → tarik <code>divisi[divisi_id]</code> ke <code>anggaran_realisasi[divisi_id]</code><br>Cardinality: <strong>One-to-many</strong> · Cross filter: <strong>Single</strong></div></div></div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Buat 4 Measure</div>
+            <div class="dax-block">
+              <div class="dax-label">Total Pagu & Realisasi<button class="copy-btn" onclick="copyCode(this,'Total Pagu = SUM(anggaran_realisasi[pagu_anggaran])\n\nTotal Realisasi = SUM(anggaran_realisasi[realisasi])')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Total Pagu</span> = <span class="fn">SUM</span>(<span class="tbl">anggaran_realisasi</span>[<span class="fld">pagu_anggaran</span>])
+
+<span class="fld">Total Realisasi</span> = <span class="fn">SUM</span>(<span class="tbl">anggaran_realisasi</span>[<span class="fld">realisasi</span>])</pre>
+            </div>
+            <div class="dax-block">
+              <div class="dax-label">Persen Serapan & Gap<button class="copy-btn" onclick="copyCode(this,'Persen Serapan =\nROUND(DIVIDE([Total Realisasi],[Total Pagu])*100, 2)\n\nGap Anggaran = [Total Pagu] - [Total Realisasi]')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Persen Serapan</span> =
+<span class="fn">ROUND</span>(<span class="fn">DIVIDE</span>([<span class="fld">Total Realisasi</span>],[<span class="fld">Total Pagu</span>])*<span class="num">100</span>,<span class="num">2</span>)
+
+<span class="fld">Gap Anggaran</span> = [<span class="fld">Total Pagu</span>] - [<span class="fld">Total Realisasi</span>]</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Buat Visual</div>
+            <table class="visual-table">
+              <tr><th>Visual</th><th>Konfigurasi</th></tr>
+              <tr><td><span class="vbadge">Bar Chart</span></td><td>Y: <code>divisi[singkatan]</code> · X: <code>Persen Serapan</code> · Sort: Ascending</td></tr>
+              <tr><td><span class="vbadge">Cond. Format</span></td><td>&lt;75% → Merah · 75–90% → Kuning · &gt;90% → Hijau</td></tr>
+              <tr><td><span class="vbadge">Table</span></td><td>Nama Divisi · Pagu · Realisasi · Serapan% · Gap</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">Slicer</div><div class="step-detail">Tambah Slicer <code>tahun</code> = 2025 dan <code>jenis_belanja</code> untuk drill per kategori</div></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header aria">
+        <div class="panel-icon">🤖</div>
+        <span class="panel-label">ARIA Chatbot</span>
+        <span class="panel-count">5 Pertanyaan</span>
+      </div>
+      <div class="q-list">
+        <div class="q-item"><div class="q-num">1</div><div class="q-text">Serapan anggaran 2025 per divisi — tampilkan pagu, realisasi, dan persen, urutkan dari terendah</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">2</div><div class="q-text">Divisi mana yang serapan anggarannya di bawah 80% di tahun 2025?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">3</div><div class="q-text">Berapa total pagu dan realisasi anggaran LPS tahun 2025?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">4</div><div class="q-text">Bandingkan serapan anggaran jenis belanja Teknologi vs Pelatihan tahun 2025</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">5</div><div class="q-text">Divisi mana yang gap anggaran antara pagu dan realisasinya paling besar di 2025?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="discussion">
+    <div class="disc-item"><div class="disc-dot" style="background:var(--pbi)"></div><div class="disc-text"><strong>Power BI:</strong> Conditional formatting langsung sorot divisi merah/kuning/hijau, bisa filter interaktif per jenis belanja</div></div>
+    <div class="disc-item"><div class="disc-dot" style="background:var(--blue)"></div><div class="disc-text"><strong>ARIA:</strong> Bisa minta perbandingan lintas tahun dan analisis per jenis belanja dalam satu kalimat</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     METRIK 3 — NPL
+════════════════════════════════════════ -->
+<div class="metric-section">
+  <span class="metric-anchor" id="m3"></span>
+  <div class="metric-header">
+    <div class="metric-badge">3</div>
+    <div>
+      <div class="metric-title">Rata-rata NPL Gross per Jenis Bank</div>
+      <div class="metric-sub">kesehatan_bank + bank_peserta · relasi 1:many · filter periode</div>
+    </div>
+    <div class="metric-time">⏱ ~20 menit</div>
+  </div>
+  <div class="context-card">
+    <div class="context-icon">💡</div>
+    <div class="context-text">NPL mengukur kualitas kredit — semakin tinggi semakin berisiko. Benchmark OJK: <strong>BUK &lt; 5%</strong> · <strong>BPR &lt; 8%</strong>.
+      <div class="formula">NPL Gross = Kredit Bermasalah ÷ Total Kredit × 100</div>
+    </div>
+  </div>
+  <div class="comparison">
+    <div class="panel">
+      <div class="panel-header pbi"><div class="panel-icon">📊</div><span class="panel-label">Power BI Desktop</span><span class="panel-count">4 Measure · 3 Visual</span></div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Load Data</div><div class="step-detail">Centang <code>kesehatan_bank</code> dan <code>bank_peserta</code> → Load</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Buat Relasi</div><div class="step-detail"><code>bank_peserta[bank_id]</code> → <code>kesehatan_bank[bank_id]</code> · One-to-many</div></div></div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Buat 4 Measure</div>
+            <div class="dax-block">
+              <div class="dax-label">Avg NPL & CAR<button class="copy-btn" onclick="copyCode(this,'Avg NPL Gross = ROUND(AVERAGE(kesehatan_bank[npl_gross]),2)\n\nAvg CAR = ROUND(AVERAGE(kesehatan_bank[car]),2)')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Avg NPL Gross</span> = <span class="fn">ROUND</span>(<span class="fn">AVERAGE</span>(<span class="tbl">kesehatan_bank</span>[<span class="fld">npl_gross</span>]),<span class="num">2</span>)
+
+<span class="fld">Avg CAR</span> = <span class="fn">ROUND</span>(<span class="fn">AVERAGE</span>(<span class="tbl">kesehatan_bank</span>[<span class="fld">car</span>]),<span class="num">2</span>)</pre>
+            </div>
+            <div class="dax-block">
+              <div class="dax-label">Bank Berisiko & NPL Terbaru<button class="copy-btn" onclick="copyCode(this,'Jumlah Bank Berisiko =\nCALCULATE(\n    DISTINCTCOUNT(kesehatan_bank[bank_id]),\n    kesehatan_bank[predikat] IN {\"Kurang Sehat\",\"Tidak Sehat\"}\n)\n\nAvg NPL Terbaru =\nCALCULATE([Avg NPL Gross], kesehatan_bank[periode]=\"2025-12\")')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Jumlah Bank Berisiko</span> =
+<span class="fn">CALCULATE</span>(
+    <span class="fn">DISTINCTCOUNT</span>(<span class="tbl">kesehatan_bank</span>[<span class="fld">bank_id</span>]),
+    <span class="tbl">kesehatan_bank</span>[<span class="fld">predikat</span>] <span class="kw">IN</span> {<span class="str">"Kurang Sehat"</span>,<span class="str">"Tidak Sehat"</span>}
+)
+
+<span class="fld">Avg NPL Terbaru</span> =
+<span class="fn">CALCULATE</span>([<span class="fld">Avg NPL Gross</span>],<span class="tbl">kesehatan_bank</span>[<span class="fld">periode</span>]=<span class="str">"2025-12"</span>)</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Buat Visual + Filter</div>
+            <table class="visual-table">
+              <tr><th>Visual</th><th>Konfigurasi</th></tr>
+              <tr><td><span class="vbadge">Column Chart</span></td><td>X: <code>jenis_bank</code> · Y: <code>Avg NPL Gross</code></td></tr>
+              <tr><td><span class="vbadge">Line+Column</span></td><td>Column: <code>Avg NPL</code> · Line: <code>Avg CAR</code> · X: <code>periode</code></td></tr>
+              <tr><td><span class="vbadge">3× Card</span></td><td><code>Avg NPL Gross</code> · <code>Avg CAR</code> · <code>Jumlah Bank Berisiko</code></td></tr>
+              <tr><td><span class="vbadge">Slicer</span></td><td><code>bank_peserta[jenis_bank]</code> untuk filter per tipe</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header aria"><div class="panel-icon">🤖</div><span class="panel-label">ARIA Chatbot</span><span class="panel-count">5 Pertanyaan</span></div>
+      <div class="q-list">
+        <div class="q-item"><div class="q-num">1</div><div class="q-text">Rata-rata NPL gross per jenis bank (BUK, BUS, BPR, BPRS) periode Desember 2025</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">2</div><div class="q-text">Berapa bank yang predikatnya Kurang Sehat atau Tidak Sehat per periode terkini?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">3</div><div class="q-text">Tampilkan 10 BPR dengan NPL gross tertinggi — bandingkan dengan rata-rata BPR lainnya</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">4</div><div class="q-text">Tren rata-rata NPL gross seluruh bank selama 2025 — apakah membaik atau memburuk?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">5</div><div class="q-text">Bank mana yang NPL-nya di atas 10%? Tampilkan juga CAR dan predikatnya</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="discussion">
+    <div class="disc-item"><div class="disc-dot" style="background:var(--pbi)"></div><div class="disc-text"><strong>Power BI:</strong> Slicer jenis bank memungkinkan drill interaktif ke level individual bank</div></div>
+    <div class="disc-item"><div class="disc-dot" style="background:var(--blue)"></div><div class="disc-text"><strong>ARIA:</strong> Langsung minta ranking + konteks tren dalam satu pertanyaan, tanpa filter manual</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     METRIK 4 — KEPATUHAN PREMI
+════════════════════════════════════════ -->
+<div class="metric-section">
+  <span class="metric-anchor" id="m4"></span>
+  <div class="metric-header">
+    <div class="metric-badge">4</div>
+    <div>
+      <div class="metric-title">Tingkat Kepatuhan Pembayaran Premi</div>
+      <div class="metric-sub">premi_bank + bank_peserta · 4 semester · 0,1% DPK</div>
+    </div>
+    <div class="metric-time">⏱ ~20 menit</div>
+  </div>
+  <div class="context-card">
+    <div class="context-icon">💡</div>
+    <div class="context-text">Setiap bank wajib menyetor premi penjaminan <strong>0,1% DPK</strong> per semester. Kepatuhan diukur dari proporsi bank yang membayar <strong>Tepat Waktu</strong>.
+      <div class="formula">Kepatuhan % = Bank Tepat Waktu ÷ Total Bank × 100</div>
+    </div>
+  </div>
+  <div class="comparison">
+    <div class="panel">
+      <div class="panel-header pbi"><div class="panel-icon">📊</div><span class="panel-label">Power BI Desktop</span><span class="panel-count">5 Measure · 4 Visual</span></div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Load Data</div><div class="step-detail">Centang <code>premi_bank</code> dan <code>bank_peserta</code> → Load</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Buat Relasi</div><div class="step-detail"><code>bank_peserta[bank_id]</code> → <code>premi_bank[bank_id]</code> · One-to-many</div></div></div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Buat 5 Measure</div>
+            <div class="dax-block">
+              <div class="dax-label">Kepatuhan %<button class="copy-btn" onclick="copyCode(this,'Total Bank Premi = DISTINCTCOUNT(premi_bank[bank_id])\n\nBank Tepat Waktu =\nCALCULATE(\n    DISTINCTCOUNT(premi_bank[bank_id]),\n    premi_bank[status_setor] = \"Tepat Waktu\"\n)\n\nPct Kepatuhan =\nROUND(DIVIDE([Bank Tepat Waktu],[Total Bank Premi])*100, 2)')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Total Bank Premi</span> = <span class="fn">DISTINCTCOUNT</span>(<span class="tbl">premi_bank</span>[<span class="fld">bank_id</span>])
+
+<span class="fld">Bank Tepat Waktu</span> =
+<span class="fn">CALCULATE</span>(
+    <span class="fn">DISTINCTCOUNT</span>(<span class="tbl">premi_bank</span>[<span class="fld">bank_id</span>]),
+    <span class="tbl">premi_bank</span>[<span class="fld">status_setor</span>] = <span class="str">"Tepat Waktu"</span>
+)
+
+<span class="fld">Pct Kepatuhan</span> =
+<span class="fn">ROUND</span>(<span class="fn">DIVIDE</span>([<span class="fld">Bank Tepat Waktu</span>],[<span class="fld">Total Bank Premi</span>])*<span class="num">100</span>,<span class="num">2</span>)</pre>
+            </div>
+            <div class="dax-block">
+              <div class="dax-label">Premi & Denda<button class="copy-btn" onclick="copyCode(this,'Total Premi Terkumpul =\nCALCULATE(SUM(premi_bank[nilai_premi]),premi_bank[status_setor]=\"Tepat Waktu\")\n\nTotal Denda = SUM(premi_bank[denda])')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Total Premi Terkumpul</span> =
+<span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(<span class="tbl">premi_bank</span>[<span class="fld">nilai_premi</span>]),
+    <span class="tbl">premi_bank</span>[<span class="fld">status_setor</span>]=<span class="str">"Tepat Waktu"</span>)
+
+<span class="fld">Total Denda</span> = <span class="fn">SUM</span>(<span class="tbl">premi_bank</span>[<span class="fld">denda</span>])</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Buat Visual</div>
+            <table class="visual-table">
+              <tr><th>Visual</th><th>Konfigurasi</th></tr>
+              <tr><td><span class="vbadge">Donut</span></td><td>Legend: <code>status_setor</code> · Values: Count bank</td></tr>
+              <tr><td><span class="vbadge">Bar Chart</span></td><td>Y: <code>periode</code> · X: <code>Pct Kepatuhan</code></td></tr>
+              <tr><td><span class="vbadge">3× Card</span></td><td><code>Pct Kepatuhan</code> · <code>Total Premi</code> · <code>Total Denda</code></td></tr>
+              <tr><td><span class="vbadge">Matrix</span></td><td>Rows: <code>periode</code> · Cols: <code>status_setor</code> · Values: Count</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header aria"><div class="panel-icon">🤖</div><span class="panel-label">ARIA Chatbot</span><span class="panel-count">5 Pertanyaan</span></div>
+      <div class="q-list">
+        <div class="q-item"><div class="q-num">1</div><div class="q-text">Tingkat kepatuhan pembayaran premi per semester dari 2024-S1 hingga 2025-S2</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">2</div><div class="q-text">Berapa bank yang status setornya Terlambat atau Belum Bayar di semester terakhir?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">3</div><div class="q-text">Total premi yang berhasil dikumpulkan LPS selama 2024–2025 — tampilkan per semester</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">4</div><div class="q-text">Berapa total denda keterlambatan yang terkumpul dari seluruh bank peserta?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">5</div><div class="q-text">Apakah kepatuhan bayar premi BPR lebih rendah dibanding Bank Umum? Tampilkan perbandingannya</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="discussion">
+    <div class="disc-item"><div class="disc-dot" style="background:var(--pbi)"></div><div class="disc-text"><strong>Power BI:</strong> Donut + matrix per semester sangat intuitif untuk monitoring kepatuhan berkala</div></div>
+    <div class="disc-item"><div class="disc-dot" style="background:var(--blue)"></div><div class="disc-text"><strong>ARIA:</strong> Komparasi BPR vs BUK langsung tanpa perlu setup relasi atau filter tambahan</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     METRIK 5 — KLAIM
+════════════════════════════════════════ -->
+<div class="metric-section">
+  <span class="metric-anchor" id="m5"></span>
+  <div class="metric-header">
+    <div class="metric-badge">5</div>
+    <div>
+      <div class="metric-title">Progress Status Pembayaran Klaim Nasabah</div>
+      <div class="metric-sub">klaim_nasabah + kasus_bank_gagal + bank_peserta · relasi chain</div>
+    </div>
+    <div class="metric-time">⏱ ~25 menit</div>
+  </div>
+  <div class="context-card">
+    <div class="context-icon">💡</div>
+    <div class="context-text">Mengukur kecepatan dan kelengkapan proses klaim nasabah dari 8 bank gagal.
+      <strong>Alur:</strong> Diajukan → Diverifikasi → Disetujui → <strong>Dibayar</strong> (atau Ditolak)
+      <div class="formula">Pct Selesai = Klaim Dibayar ÷ Total Klaim × 100</div>
+    </div>
+  </div>
+  <div class="comparison">
+    <div class="panel">
+      <div class="panel-header pbi"><div class="panel-icon">📊</div><span class="panel-label">Power BI Desktop</span><span class="panel-count">5 Measure · 4 Visual</span></div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Load Data</div><div class="step-detail">Centang <code>klaim_nasabah</code>, <code>kasus_bank_gagal</code>, <code>bank_peserta</code> → Load</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Buat 2 Relasi</div><div class="step-detail"><code>bank_peserta[bank_id]</code> → <code>kasus_bank_gagal[bank_id]</code> (1:1)<br><code>kasus_bank_gagal[kasus_id]</code> → <code>klaim_nasabah[kasus_id]</code> (1:many)</div></div></div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Buat 5 Measure</div>
+            <div class="dax-block">
+              <div class="dax-label">Total & Dibayar<button class="copy-btn" onclick="copyCode(this,'Total Klaim = COUNTROWS(klaim_nasabah)\n\nKlaim Dibayar =\nCALCULATE(COUNTROWS(klaim_nasabah),klaim_nasabah[status]=\"Dibayar\")\n\nPct Selesai = ROUND(DIVIDE([Klaim Dibayar],[Total Klaim])*100,2)')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Total Klaim</span> = <span class="fn">COUNTROWS</span>(<span class="tbl">klaim_nasabah</span>)
+
+<span class="fld">Klaim Dibayar</span> =
+<span class="fn">CALCULATE</span>(<span class="fn">COUNTROWS</span>(<span class="tbl">klaim_nasabah</span>),
+    <span class="tbl">klaim_nasabah</span>[<span class="fld">status</span>]=<span class="str">"Dibayar"</span>)
+
+<span class="fld">Pct Selesai</span> = <span class="fn">ROUND</span>(<span class="fn">DIVIDE</span>([<span class="fld">Klaim Dibayar</span>],[<span class="fld">Total Klaim</span>])*<span class="num">100</span>,<span class="num">2</span>)</pre>
+            </div>
+            <div class="dax-block">
+              <div class="dax-label">Nilai & Rata-rata Hari<button class="copy-btn" onclick="copyCode(this,'Total Nilai Dibayar =\nCALCULATE(SUM(klaim_nasabah[nilai_dijamin]),klaim_nasabah[status]=\"Dibayar\")\n\nRata-rata Hari Proses =\nAVERAGEX(\n    FILTER(klaim_nasabah, NOT(ISBLANK(klaim_nasabah[tanggal_bayar]))),\n    DATEDIFF(klaim_nasabah[tanggal_pengajuan],klaim_nasabah[tanggal_bayar],DAY)\n)')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+              <pre class="dax"><span class="fld">Total Nilai Dibayar</span> =
+<span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(<span class="tbl">klaim_nasabah</span>[<span class="fld">nilai_dijamin</span>]),
+    <span class="tbl">klaim_nasabah</span>[<span class="fld">status</span>]=<span class="str">"Dibayar"</span>)
+
+<span class="fld">Rata-rata Hari Proses</span> =
+<span class="fn">AVERAGEX</span>(
+    <span class="fn">FILTER</span>(<span class="tbl">klaim_nasabah</span>,
+        <span class="fn">NOT</span>(<span class="fn">ISBLANK</span>(<span class="tbl">klaim_nasabah</span>[<span class="fld">tanggal_bayar</span>]))),
+    <span class="fn">DATEDIFF</span>(
+        <span class="tbl">klaim_nasabah</span>[<span class="fld">tanggal_pengajuan</span>],
+        <span class="tbl">klaim_nasabah</span>[<span class="fld">tanggal_bayar</span>],<span class="kw">DAY</span>
+    )
+)</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Buat Visual</div>
+            <table class="visual-table">
+              <tr><th>Visual</th><th>Konfigurasi</th></tr>
+              <tr><td><span class="vbadge">Funnel</span></td><td>Groups: <code>status</code> · Values: Count klaim (lihat bottleneck)</td></tr>
+              <tr><td><span class="vbadge">Stacked Bar</span></td><td>Y: <code>nama_bank</code> · X: Count · Legend: <code>status</code></td></tr>
+              <tr><td><span class="vbadge">4× Card</span></td><td><code>Total Klaim</code> · <code>Pct Selesai</code> · <code>Total Nilai</code> · <code>Avg Hari</code></td></tr>
+              <tr><td><span class="vbadge">Slicer</span></td><td><code>kasus_bank_gagal[status_penanganan]</code>: Aktif vs Selesai</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header aria"><div class="panel-icon">🤖</div><span class="panel-label">ARIA Chatbot</span><span class="panel-count">5 Pertanyaan</span></div>
+      <div class="q-list">
+        <div class="q-item"><div class="q-num">1</div><div class="q-text">Progress pembayaran klaim nasabah per kasus bank gagal — berapa persen yang sudah Dibayar?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">2</div><div class="q-text">Berapa rata-rata hari dari pengajuan klaim hingga pembayaran dilakukan?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">3</div><div class="q-text">Klaim nasabah dengan status Diajukan atau Diverifikasi — masih berapa yang belum selesai?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">4</div><div class="q-text">Jenis simpanan apa (Tabungan, Deposito, Giro) yang total klaim dibayarnya terbesar?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+        <div class="q-item"><div class="q-num">5</div><div class="q-text">Apa alasan penolakan klaim yang paling sering muncul dari seluruh kasus bank gagal?</div><button class="q-copy" onclick="copyQ(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Salin</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="discussion">
+    <div class="disc-item"><div class="disc-dot" style="background:var(--pbi)"></div><div class="disc-text"><strong>Power BI:</strong> Funnel chart sangat visual untuk lihat bottleneck — di tahap mana klaim paling banyak tertahan</div></div>
+    <div class="disc-item"><div class="disc-dot" style="background:var(--blue)"></div><div class="disc-text"><strong>ARIA:</strong> Analisis alasan penolakan (teks) jauh lebih mudah via chatbot — tidak bisa dijadikan chart di PBI</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     SUMMARY
+════════════════════════════════════════ -->
+<span class="metric-anchor" id="summary"></span>
+<div class="summary-section">
+  <div class="summary-header">
+    <h2>Rangkuman & Kesimpulan</h2>
+    <p>Perbandingan waktu, kompleksitas, dan kekuatan masing-masing pendekatan</p>
+  </div>
+
+  <table class="sum-table">
+    <tr>
+      <th>#</th><th>Metrik</th><th>Tabel</th><th>Measure Kunci</th>
+      <th>Setup PBI</th><th>Chatbot</th>
+    </tr>
+    <tr>
+      <td><span class="tag tag-blue">M1</span></td>
+      <td>Rasio Kecukupan Dana</td>
+      <td><code>dana_penjaminan_bulanan</code></td>
+      <td><code>DIVIDE(saldo, simpanan_ref)</code></td>
+      <td><span class="tag tag-green">~15 mnt</span></td>
+      <td>1 kalimat</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-blue">M2</span></td>
+      <td>Serapan Anggaran</td>
+      <td><code>anggaran_realisasi</code> + <code>divisi</code></td>
+      <td><code>DIVIDE(realisasi, pagu)</code></td>
+      <td><span class="tag tag-green">~20 mnt</span></td>
+      <td>1 kalimat</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-blue">M3</span></td>
+      <td>NPL per Jenis Bank</td>
+      <td><code>kesehatan_bank</code> + <code>bank_peserta</code></td>
+      <td><code>AVERAGE(npl_gross)</code></td>
+      <td><span class="tag tag-green">~20 mnt</span></td>
+      <td>1 kalimat</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-blue">M4</span></td>
+      <td>Kepatuhan Premi</td>
+      <td><code>premi_bank</code> + <code>bank_peserta</code></td>
+      <td><code>CALCULATE + DISTINCTCOUNT</code></td>
+      <td><span class="tag tag-green">~20 mnt</span></td>
+      <td>1 kalimat</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-blue">M5</span></td>
+      <td>Progress Klaim</td>
+      <td>3 tabel, 2 relasi</td>
+      <td><code>DATEDIFF + AVERAGEX</code></td>
+      <td><span class="tag tag-gold">~25 mnt</span></td>
+      <td>1 kalimat</td>
+    </tr>
+  </table>
+
+  <div class="conclusion">
+    <h3>Power BI vs ARIA — Kapan Pakai Apa?</h3>
+    <table class="con-table">
+      <tr><th>Aspek</th><th>📊 Power BI</th><th>🤖 ARIA Chatbot</th></tr>
+      <tr><td>Setup awal</td><td>Perlu koneksi, relasi, DAX</td><td>Langsung pakai</td></tr>
+      <tr><td>Interaktivitas</td><td><span class="ico-check">✓</span> Tinggi — drill, slice, filter</td><td>Terbatas per respons</td></tr>
+      <tr><td>Pertanyaan ad-hoc baru</td><td>Perlu buat visual baru</td><td><span class="ico-check">✓</span> Langsung tanya</td></tr>
+      <tr><td>Analisis teks / naratif</td><td><span class="ico-x">✗</span> Tidak bisa</td><td><span class="ico-check">✓</span> Alasan, insight, rekomendasi</td></tr>
+      <tr><td>Konsistensi hasil</td><td><span class="ico-check">✓</span> Terjaga — dashboard tetap</td><td>Dinamis per sesi</td></tr>
+      <tr><td>Cocok untuk</td><td>Monitoring rutin, laporan berkala</td><td>Eksplorasi cepat, briefing</td></tr>
+    </table>
+  </div>
+
+  <div class="tagline">
+    💡 <strong>Power BI dan ARIA bukan saingan — keduanya saling melengkapi.</strong><br>
+    Gunakan Power BI untuk <em>dashboard operasional harian yang konsisten</em>, dan ARIA untuk <em>analisis mandiri on-demand</em> ketika Anda butuh jawaban cepat tanpa membuka laporan.
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* Active nav on scroll */
+const sections = ['m1','m2','m3','m4','m5','summary'];
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.sb-item').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('href') === '#'+id);
+      });
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) obs.observe(el);
+});
+
+/* Copy DAX */
+function copyCode(btn, code) {
+  navigator.clipboard.writeText(code).then(() => toast('DAX measure disalin ✓', 'ok'));
+}
+
+/* Copy Q — ambil teks dari .q-text di q-item */
+function copyQ(btn) {
+  const text = btn.closest('.q-item').querySelector('.q-text').textContent.trim();
+  navigator.clipboard.writeText(text).then(() => toast('Pertanyaan disalin ✓', 'ok'));
+}
+
+/* Toast */
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+</script>
+</body>
+</html>
